@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<meta name="theme-color" content="#0d1117">
+<title>飞牛NAS 远程控制</title>
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<div class="login-page">
+  <div class="login-card">
+    <div class="login-logo">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#58a6ff" stroke-width="1.5">
+        <rect x="2" y="3" width="20" height="14" rx="2"/>
+        <line x1="8" y1="21" x2="16" y2="21"/>
+        <line x1="12" y1="17" x2="12" y2="21"/>
+        <circle cx="12" cy="10" r="2" fill="#58a6ff" opacity="0.5"/>
+      </svg>
+    </div>
+    <h1>NAS 远程控制</h1>
+    <form id="loginForm">
+      <div class="form-group">
+        <label for="username">用户名</label>
+        <input type="text" id="username" name="username" placeholder="请输入用户名" autocomplete="username" required>
+      </div>
+      <div class="form-group">
+        <label for="password">密码</label>
+        <input type="password" id="password" name="password" placeholder="请输入密码" autocomplete="current-password" required>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">登 录</button>
+      <div id="loginError" class="error-msg" style="display:none"></div>
+    </form>
+  </div>
+</div>
+<script>
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = e.target.querySelector('button');
+  const errorEl = document.getElementById('loginError');
+  btn.disabled = true; btn.textContent = '登录中...'; errorEl.style.display = 'none';
+  try {
+    const r = await fetch('/login', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({username: document.getElementById('username').value, password: document.getElementById('password').value})
+    });
+    if (r.ok) { window.location.href = '/'; }
+    else { const d = await r.json(); errorEl.textContent = d.error || '登录失败'; errorEl.style.display = 'block'; }
+  } catch(e) { errorEl.textContent = '网络错误'; errorEl.style.display = 'block'; }
+  finally { btn.disabled = false; btn.textContent = '登 录'; }
+});
+</script>
+</body>
+</html>

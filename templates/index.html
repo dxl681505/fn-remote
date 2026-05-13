@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<meta name="theme-color" content="#0d1117">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="/manifest.json">
+<title>飞牛NAS 远程控制</title>
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<div id="app">
+  <!-- 顶部导航栏 -->
+  <header class="app-header">
+    <div class="header-left">
+      <h1 class="app-title">NAS 控制台</h1>
+    </div>
+    <div class="header-right">
+      <span class="chip hostname" id="headerHostname">---</span>
+      <button class="icon-btn" onclick="toggleTheme()" id="themeToggle" title="切换主题">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      </button>
+      <button class="icon-btn" onclick="logout()" title="退出登录">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- 标签栏 -->
+  <nav class="tab-bar" id="tabBar">
+    <button class="tab-item active" data-tab="dashboard">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      <span>仪表盘</span>
+    </button>
+    <button class="tab-item" data-tab="files">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+      <span>文件</span>
+    </button>
+    <button class="tab-item" data-tab="downloads">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <span>下载</span>
+    </button>
+    <button class="tab-item" data-tab="docker">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12c0-2-1.5-3-3-3-1 0-2 1-2 3 0 1 .5 2 1.5 3H5c-1 1-2 2-2 4 0 2 2 3 5 3 4 0 7-1 9-3 1.5-1.5 3-4 3-7z"/><line x1="5" y1="10" x2="5" y2="7"/><line x1="8" y1="10" x2="8" y2="7"/><line x1="11" y1="10" x2="11" y2="7"/></svg>
+      <span>Docker</span>
+    </button>
+    <button class="tab-item" data-tab="system">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>系统</span>
+    </button>
+  </nav>
+
+  <!-- ========== 主内容区 ========== -->
+  <main class="content" id="mainContent">
+
+    <!-- ===== 仪表盘 ===== -->
+    <section class="tab-panel active" id="panel-dashboard">
+      <div class="card">
+        <div class="card-header"><span class="card-title">性能概览</span><span class="refresh-time" id="dashTime"></span></div>
+        <div class="metric-grid">
+          <div class="metric">
+            <div class="metric-label">CPU</div>
+            <div class="metric-value" id="cpuValue">0%</div>
+            <div class="metric-bar"><div class="bar-fill" id="cpuBar" style="width:0%"></div></div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">内存</div>
+            <div class="metric-value" id="memValue">0%</div>
+            <div class="metric-bar"><div class="bar-fill bar-mem" id="memBar" style="width:0%"></div></div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">CPU 负载</div>
+            <div class="metric-value" id="loadValue">0.00</div>
+            <div class="metric-bar mini-labels"><span id="load1">-</span> <span id="load5">-</span> <span id="load15">-</span></div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">CPU 温度</div>
+            <div class="metric-value" id="tempValue">N/A</div>
+            <div class="metric-bar"><span class="chip" id="uptimeValue">-</span></div>
+          </div>
+        </div>
+        <div style="padding:0 14px 14px;border-top:1px solid var(--border);padding-top:10px;margin-top:4px">
+          <div class="metric-label">网络实时速率</div>
+          <div style="display:flex;justify-content:space-between;font-size:13px;margin-top:6px">
+            <span>↓ <span id="netDownSpeed">0 B/s</span></span>
+            <span>↑ <span id="netUpSpeed">0 B/s</span></span>
+          </div>
+        </div>
+        <div style="padding:0 14px 14px;border-top:1px solid var(--border);padding-top:10px;margin-top:0">
+          <div class="metric-label">磁盘 I/O 速率</div>
+          <div style="display:flex;justify-content:space-between;font-size:13px;margin-top:6px">
+            <span>读 <span id="diskReadSpeed">0 B/s</span></span>
+            <span>写 <span id="diskWriteSpeed">0 B/s</span></span>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">CPU / 内存 历史 (60s)</span></div>
+        <div style="padding:10px">
+          <canvas id="historyChart" width="560" height="140" style="width:100%;height:auto;aspect-ratio:560/140;background:var(--bg-secondary);border-radius:6px"></canvas>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">磁盘使用</span></div>
+        <div id="diskList"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">关键服务</span><span style="font-size:11px;color:var(--text-muted)">点击可重启</span></div>
+        <div id="serviceList" class="service-grid"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">系统信息</span></div>
+        <div id="nasInfo" class="info-grid"></div>
+      </div>
+    </section>
+
+    <!-- ===== 文件管理 ===== -->
+    <section class="tab-panel" id="panel-files">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title" id="filePathTitle">文件管理</span>
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-sm" onclick="showUploadModal()">上传</button>
+            <button class="btn btn-sm" onclick="showMkdirModal()">新建</button>
+          </div>
+        </div>
+        <!-- 搜索栏 -->
+        <div class="file-search-bar">
+          <input type="text" id="fileSearchInput" placeholder="搜索文件名..." onkeydown="if(event.key==='Enter')searchFiles()">
+          <button class="btn btn-sm" onclick="searchFiles()">搜索</button>
+          <button class="btn btn-sm" id="searchCancelBtn" style="display:none" onclick="cancelSearch()">取消</button>
+        </div>
+        <div class="file-breadcrumb" id="fileBreadcrumb"></div>
+        <div class="file-list" id="fileList"><div class="loading">加载中...</div></div>
+      </div>
+    </section>
+
+    <!-- ===== 下载管理 ===== -->
+    <section class="tab-panel" id="panel-downloads">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">下载服务</span>
+          <span id="dlSvcStatus"></span>
+        </div>
+        <div id="dlServiceList" class="service-grid"></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">活动下载</span>
+          <button class="btn btn-sm" onclick="showAddTorrentModal()">+ 添加</button>
+        </div>
+        <div id="torrentList"><div class="loading">加载中...</div></div>
+      </div>
+    </section>
+
+    <!-- ===== Docker ===== -->
+    <section class="tab-panel" id="panel-docker">
+      <div class="card">
+        <div class="card-header"><span class="card-title">容器列表</span><button class="btn btn-sm" onclick="loadDocker()">刷新</button></div>
+        <div id="dockerList" class="docker-grid"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">资源占用</span></div>
+        <div id="dockerStats" class="docker-grid"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">镜像列表</span><button class="btn btn-sm" onclick="loadDockerImages()">刷新</button></div>
+        <div id="dockerImages" class="docker-grid"></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">容器日志</span>
+          <select id="dockerLogSelector" onchange="loadDockerLog(this.value)" style="background:var(--bg-secondary);border:1px solid var(--border);color:var(--text-primary);border-radius:4px;padding:2px 6px;font-size:11px;flex:1;max-width:120px;margin:0 8px">
+            <option value="">选择容器</option>
+          </select>
+          <button class="btn btn-sm" onclick="loadDockerLog(document.getElementById('dockerLogSelector').value)">查看</button>
+        </div>
+        <div id="dockerLogView" class="proc-list"><div class="loading">选择容器查看日志</div></div>
+      </div>
+    </section>
+
+    <!-- ===== 系统 ===== -->
+    <section class="tab-panel" id="panel-system">
+      <div class="card">
+        <div class="card-header"><span class="card-title">系统操作</span></div>
+        <div class="action-row">
+          <button class="btn btn-danger" onclick="sysAction('reboot')">重启系统</button>
+          <button class="btn btn-danger" onclick="sysAction('shutdown')">关机</button>
+          <button class="btn btn-sm" onclick="showPasswordModal()" style="flex:1">修改密码</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">局域网设备</span><button class="btn btn-sm" onclick="scanLAN()">扫描</button></div>
+        <div id="lanDevices"><div class="loading">点击"扫描"发现局域网设备</div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">网卡信息</span></div>
+        <div id="netInfo" class="info-grid"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">磁盘健康 (S.M.A.R.T.)</span><button class="btn btn-sm" onclick="loadDiskHealth()">刷新</button></div>
+        <div id="diskHealth" class="info-grid"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">媒体服务器</span></div>
+        <div id="mediaServers" class="service-grid"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">SSL 证书</span></div>
+        <div id="sslInfo" class="info-grid"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">进程 (Top 20)</span><button class="btn btn-sm" onclick="loadProcesses()">刷新</button></div>
+        <div id="processList" class="proc-list"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">系统更新</span><button class="btn btn-sm" id="checkUpdateBtn" onclick="checkUpdates()">检查</button></div>
+        <div id="updateInfo"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">系统日志</span>
+          <select id="logSource" onchange="loadLogs()" style="background:var(--bg-secondary);border:1px solid var(--border);color:var(--text-primary);border-radius:4px;padding:2px 6px;font-size:11px">
+            <option value="syslog">syslog</option>
+            <option value="dmesg">dmesg</option>
+            <option value="journal">journal</option>
+          </select>
+        </div>
+        <div id="logList" class="proc-list"><div class="loading">加载中...</div></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ===== 上传文件 Modal ===== -->
+<div class="modal-overlay" id="uploadModal" style="display:none" onclick="if(event.target===this)closeModal('uploadModal')">
+  <div class="modal-content">
+    <div class="modal-header"><span>上传文件</span><span style="cursor:pointer" onclick="closeModal('uploadModal')">✕</span></div>
+    <form id="uploadForm" onsubmit="return uploadFile(event)">
+      <div class="form-group"><label>选择文件</label><input type="file" id="uploadFileInput" required></div>
+      <button type="submit" class="btn btn-primary btn-block">上传</button>
+    </form>
+  </div>
+</div>
+
+<!-- ===== 新建目录 Modal ===== -->
+<div class="modal-overlay" id="mkdirModal" style="display:none" onclick="if(event.target===this)closeModal('mkdirModal')">
+  <div class="modal-content">
+    <div class="modal-header"><span>新建目录</span><span style="cursor:pointer" onclick="closeModal('mkdirModal')">✕</span></div>
+    <form onsubmit="return mkdirDir(event)">
+      <div class="form-group"><label>目录名</label><input type="text" id="mkdirNameInput" placeholder="输入目录名" required></div>
+      <button type="submit" class="btn btn-primary btn-block">创建</button>
+    </form>
+  </div>
+</div>
+
+<!-- ===== 修改密码 Modal ===== -->
+<div class="modal-overlay" id="passwordModal" style="display:none" onclick="if(event.target===this)closeModal('passwordModal')">
+  <div class="modal-content">
+    <div class="modal-header"><span>修改密码</span><span style="cursor:pointer" onclick="closeModal('passwordModal')">✕</span></div>
+    <form onsubmit="return changePassword(event)">
+      <div class="form-group"><label>当前密码</label><input type="password" id="oldPwdInput" required></div>
+      <div class="form-group"><label>新密码</label><input type="password" id="newPwdInput" required minlength="4"></div>
+      <button type="submit" class="btn btn-primary btn-block">修改密码</button>
+    </form>
+  </div>
+</div>
+
+<!-- ===== 文件预览 Modal ===== -->
+<div class="modal-overlay" id="previewModal" style="display:none" onclick="if(event.target===this)closeModal('previewModal')">
+  <div class="modal-content" style="max-width:500px;max-height:90vh;display:flex;flex-direction:column">
+    <div class="modal-header"><span id="previewTitle">文件预览</span><span style="cursor:pointer" onclick="closeModal('previewModal')">✕</span></div>
+    <pre id="previewContent" style="overflow:auto;font-size:11px;line-height:1.4;background:var(--bg-primary);padding:12px;border-radius:8px;color:var(--text-primary);white-space:pre-wrap;word-break:break-all;flex:1"></pre>
+  </div>
+</div>
+
+<!-- ===== 添加下载 Modal ===== -->
+<div class="modal-overlay" id="addTorrentModal" style="display:none" onclick="if(event.target===this)closeModal('addTorrentModal')">
+  <div class="modal-content">
+    <div class="modal-header"><span>添加下载任务</span><span style="cursor:pointer" onclick="closeModal('addTorrentModal')">✕</span></div>
+    <form onsubmit="return addTorrent(event)">
+      <div class="form-group"><label>磁力链接 / HTTP 下载地址</label><input type="url" id="torrentUrlInput" placeholder="magnet:?xt=... 或 https://..." required></div>
+      <button type="submit" class="btn btn-primary btn-block">添加下载</button>
+    </form>
+  </div>
+</div>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>
